@@ -6,6 +6,8 @@ A [Flutter Scene](https://github.com/bdero/flutter_scene) port of [Johnathon Sel
 
 ## Explore the town
 
+Use Flutter 3.50 or newer on macOS for [texture array support](https://github.com/bdero/flutter_scene/blob/e38a7dc335d6375824db5355e5b70632a3d045d1/packages/scene3d/lib/src/texture/data_texture.dart#L99-L101).
+
 ```sh
 flutter pub get
 flutter run -d macos
@@ -28,7 +30,7 @@ python3 tool/film.py build/film
 python3 tool/film.py --vertical build/vertical
 ```
 
-Each command writes `LanternTown.mp4` in its output folder. Add `--preview` for a low-resolution preview.
+Each Python command writes `LanternTown.mp4` in its output folder. Add `--preview` for a low-resolution preview.
 
 ## Credits
 
