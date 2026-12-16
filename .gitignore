@@ -1,0 +1,15 @@
+.dart_tool/
+build/
+assets_cache/
+.flutter-plugins-dependencies
+.DS_Store
+audio/sfx/
+pubspec_overrides.yaml
+__pycache__/
+.ruff_cache/
+.idea/
+*.iml
+*.wav
+*.mp4
+.env
+.env.*

@@ -1,0 +1,77 @@
+name: lantern_town
+description: Flutter Scene port of LanternTown, a walkable night-lit town square with baked radiosity, planar wet reflections, and natural bloom.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  flutter: '>=3.47.0'
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: e38a7dc335d6375824db5355e5b70632a3d045d1
+      path: packages/flutter_scene
+  scene3d: 0.24.4
+  scene_core: 0.24.4
+  hooks: ^2.0.0
+  http: ^1.2.0
+  vector_math: ^2.1.4
+
+# Keep the engine packages at the same revision.
+dependency_overrides:
+  scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: e38a7dc335d6375824db5355e5b70632a3d045d1
+      path: packages/scene
+  scene_core:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: e38a7dc335d6375824db5355e5b70632a3d045d1
+      path: packages/scene_core
+  scene_text:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: e38a7dc335d6375824db5355e5b70632a3d045d1
+      path: packages/scene_text
+  scene3d:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: e38a7dc335d6375824db5355e5b70632a3d045d1
+      path: packages/scene3d
+
+dev_dependencies:
+  crypto: ^3.0.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - flutter_scene_generated/
+    - path: flutter_scene_generated/metal_ios/
+      platforms:
+        - ios
+    - path: flutter_scene_generated/metal_desktop/
+      platforms:
+        - macos
+    - path: flutter_scene_generated/opengl_es_vulkan/
+      platforms:
+        - android
+        - linux
+        - windows
+    - path: flutter_scene_generated/opengl_es/
+      platforms:
+        - web
+
+hooks:
+  user_defines:
+    scene3d:
+      flutter_scene_webgpu: true
+    lantern_town:
+      flutter_scene_webgpu: true

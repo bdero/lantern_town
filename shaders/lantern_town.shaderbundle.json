@@ -1,0 +1,78 @@
+{
+  "LtPacked20Vertex": {
+    "type": "vertex",
+    "file": "shaders/lt_packed20.vert"
+  },
+  "LtPacked24Vertex": {
+    "type": "vertex",
+    "file": "shaders/lt_packed24.vert"
+  },
+  "LtSkyVertex": {
+    "type": "vertex",
+    "file": "shaders/lt_sky.vert"
+  },
+  "LtSpriteVertex": {
+    "type": "vertex",
+    "file": "shaders/lt_sprite.vert"
+  },
+  "LtQuadVertex": {
+    "type": "vertex",
+    "file": "shaders/lt_quad.vert"
+  },
+  "LtSurfaceFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_surface.frag"
+  },
+  "LtSurfaceFineFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_surface_fine.frag"
+  },
+  "LtGlassFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_glass.frag"
+  },
+  "LtWaterFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_water.frag"
+  },
+  "LtFallFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_fall.frag"
+  },
+  "LtLeavesFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_leaves.frag"
+  },
+  "LtSkyFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_sky.frag"
+  },
+  "LtHaloFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_halo.frag"
+  },
+  "LtFlameFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_flame.frag"
+  },
+  "LtDownsampleFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_downsample.frag"
+  },
+  "LtBlurFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_blur.frag"
+  },
+  "LtFlareBrightFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_flare_bright.frag"
+  },
+  "LtFlareFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_flare.frag"
+  },
+  "LtFinalFragment": {
+    "type": "fragment",
+    "file": "shaders/lt_final.frag"
+  }
+}
