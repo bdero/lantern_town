@@ -2,9 +2,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter_scene/scene.dart';
 import 'package:flutter_scene/gpu.dart' as gpu;
-// ignore: implementation_imports
-import 'package:scene_core/src/gpu/gpu.dart' as internal_gpu;
 
 import '../data/asset_store.dart';
 import 'town_manifest.dart';
@@ -93,8 +92,7 @@ Uint8List _downsampleRgba(
   return dst;
 }
 
-int _mipCountFor(int w, int h) =>
-    math.max(1, internal_gpu.Texture.fullMipCount(w, h));
+int _mipCountFor(int w, int h) => math.max(1, gpu.Texture.fullMipCount(w, h));
 
 Future<({Uint8List rgba, int width, int height})> decodeImageStraightRgba(
   Uint8List encodedBytes,
@@ -174,64 +172,20 @@ gpu.Texture createProceduralNoiseTexture({int size = 256}) {
     }
   }
 
-  final mips = _mipCountFor(size, size);
-  final tex = internal_gpu.gpuContext.createTexture(
-    internal_gpu.StorageMode.hostVisible,
-    size,
-    size,
-    format: internal_gpu.PixelFormat.r8g8b8a8UNormInt,
-    enableRenderTargetUsage: false,
-    enableShaderReadUsage: true,
-    mipLevelCount: mips,
-  );
-  var cur = data;
-  var cw = size;
-  var ch = size;
-  for (var m = 0; m < mips; m++) {
-    tex.overwrite(ByteData.sublistView(cur), mipLevel: m);
-    if (m + 1 < mips) {
-      cur = _downsampleRgba(cur, cw, ch, srgbRgb: false);
-      cw = math.max(1, cw >> 1);
-      ch = math.max(1, ch >> 1);
-    }
-  }
-  return tex;
+  return Texture2D.fromPixels(data, size, size, content: .data).gpuTexture;
 }
 
-gpu.Texture createBlankTexture2D(List<int> rgba) {
-  final tex = internal_gpu.gpuContext.createTexture(
-    internal_gpu.StorageMode.hostVisible,
-    1,
-    1,
-    format: internal_gpu.PixelFormat.r8g8b8a8UNormInt,
-    enableRenderTargetUsage: false,
-    enableShaderReadUsage: true,
-  );
-  tex.overwrite(ByteData.sublistView(Uint8List.fromList(rgba)));
-  return tex;
-}
+gpu.Texture createBlankTexture2D(List<int> rgba) =>
+    Texture2D.fromData(Uint8List.fromList(rgba), 1, 1).gpuTexture;
 
-gpu.Texture createBlankTexture2DArray(List<int> rgba, {int layers = 1}) {
-  final tex = internal_gpu.gpuContext.createTexture(
-    internal_gpu.StorageMode.hostVisible,
-    1,
-    1,
-    format: internal_gpu.PixelFormat.r8g8b8a8UNormInt,
-    textureType: internal_gpu.TextureType.texture2DArray,
-    enableRenderTargetUsage: false,
-    enableShaderReadUsage: true,
-    layerCount: layers,
-  );
-  final px = Uint8List.fromList(rgba);
-  for (var i = 0; i < layers; i++) {
-    tex.overwrite(ByteData.sublistView(px), slice: i);
-  }
-  return tex;
-}
+gpu.Texture createBlankTexture2DArray(List<int> rgba, {int layers = 1}) =>
+    Texture2DArray.fromLayers(
+      List.filled(layers, Uint8List.fromList(rgba)),
+      width: 1,
+      height: 1,
+    ).gpuTexture;
 
-/// Loads `tex512_0..6.webp` pages and slices them into a 50-layer mipmapped
-/// `Texture2DArray` (`r8g8b8a8UNormIntSRGB` so RGB is hardware sRGB-decoded and
-/// alpha relief height stays linear).
+/// Decode albedo as sRGB and keep the height in alpha linear.
 Future<gpu.Texture> loadLayerTextureArray({
   required TownAssetStore store,
   required TownManifest manifest,
@@ -243,14 +197,10 @@ Future<gpu.Texture> loadLayerTextureArray({
   final perPage = cols * manifest.tex512Rows;
   final mipCount = _mipCountFor(tileSize, tileSize);
 
-  final tex = internal_gpu.gpuContext.createTexture(
-    internal_gpu.StorageMode.hostVisible,
-    tileSize,
-    tileSize,
-    format: internal_gpu.PixelFormat.r8g8b8a8UNormIntSRGB,
-    textureType: internal_gpu.TextureType.texture2DArray,
-    enableRenderTargetUsage: false,
-    enableShaderReadUsage: true,
+  final tex = Texture2DArray.empty(
+    width: tileSize,
+    height: tileSize,
+    format: DataTextureFormat.rgba8Srgb,
     mipLevelCount: mipCount,
     layerCount: layerCount,
   );
@@ -285,7 +235,7 @@ Future<gpu.Texture> loadLayerTextureArray({
       var cw = tileSize;
       var ch = tileSize;
       for (var m = 0; m < mipCount; m++) {
-        tex.overwrite(ByteData.sublistView(cur), mipLevel: m, slice: layer);
+        tex.writeLayer(layer, cur, mipLevel: m);
         if (m + 1 < mipCount) {
           cur = _downsampleRgba(cur, cw, ch, srgbRgb: true);
           cw = math.max(1, cw >> 1);
@@ -295,7 +245,7 @@ Future<gpu.Texture> loadLayerTextureArray({
     }
     onProgress?.call((p + 1) / pageBytes.length);
   }
-  return tex;
+  return tex.gpuTexture;
 }
 
 /// Loads `gao.png` + `gsh.webp` and combines them into a single mipmapped
@@ -325,28 +275,7 @@ Future<gpu.Texture> loadGroundMapsTexture({
     combined[i + 3] = pGsh[i + 1];
   }
 
-  final mips = _mipCountFor(w, h);
-  final tex = internal_gpu.gpuContext.createTexture(
-    internal_gpu.StorageMode.hostVisible,
-    w,
-    h,
-    format: internal_gpu.PixelFormat.r8g8b8a8UNormInt,
-    enableRenderTargetUsage: false,
-    enableShaderReadUsage: true,
-    mipLevelCount: mips,
-  );
-  var cur = combined;
-  var cw = w;
-  var ch = h;
-  for (var m = 0; m < mips; m++) {
-    tex.overwrite(ByteData.sublistView(cur), mipLevel: m);
-    if (m + 1 < mips) {
-      cur = _downsampleRgba(cur, cw, ch, srgbRgb: false);
-      cw = math.max(1, cw >> 1);
-      ch = math.max(1, ch >> 1);
-    }
-  }
-  return tex;
+  return Texture2D.fromPixels(combined, w, h, content: .data).gpuTexture;
 }
 
 /// Loads `n512_*.webp` normal + roughness maps into a mipmapped `Texture2DArray`.
@@ -358,14 +287,9 @@ Future<gpu.Texture?> loadNormalTextureArray({
   if (files.isEmpty) return null;
   final size = manifest.normalSize;
   final mips = _mipCountFor(size, size);
-  final tex = internal_gpu.gpuContext.createTexture(
-    internal_gpu.StorageMode.hostVisible,
-    size,
-    size,
-    format: internal_gpu.PixelFormat.r8g8b8a8UNormInt,
-    textureType: internal_gpu.TextureType.texture2DArray,
-    enableRenderTargetUsage: false,
-    enableShaderReadUsage: true,
+  final tex = Texture2DArray.empty(
+    width: size,
+    height: size,
     mipLevelCount: mips,
     layerCount: files.length,
   );
@@ -409,7 +333,7 @@ Future<gpu.Texture?> loadNormalTextureArray({
       var cw = size;
       var ch = size;
       for (var m = 0; m < mips; m++) {
-        tex.overwrite(ByteData.sublistView(cur), mipLevel: m, slice: slice);
+        tex.writeLayer(slice, cur, mipLevel: m);
         if (m + 1 < mips) {
           cur = _downsampleRgba(cur, cw, ch, srgbRgb: false);
           cw = math.max(1, cw >> 1);
@@ -418,5 +342,5 @@ Future<gpu.Texture?> loadNormalTextureArray({
       }
     }
   }
-  return tex;
+  return tex.gpuTexture;
 }

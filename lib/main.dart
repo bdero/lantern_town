@@ -10,8 +10,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_scene/gpu.dart' as gpu;
 import 'package:flutter_scene/scene.dart';
-// ignore: implementation_imports
-import 'package:scene_core/src/gpu/gpu.dart' as internal_gpu;
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'data/asset_store.dart';
@@ -52,42 +50,13 @@ class LanternTownApp extends StatelessWidget {
   }
 }
 
-/// ShaderMaterial subclass configuring alpha or additive color blending while
-/// preserving destination alpha (`fogShare`) for NaturalBloom fog scattering.
-class _TownBlendMaterial extends ShaderMaterial {
-  _TownBlendMaterial({
-    required super.fragmentShader,
-    required this.additive,
-    super.cullingMode = internal_gpu.CullMode.none,
-  }) : super(isOpaqueOverride: false);
-
-  final bool additive;
-
-  @override
-  void bind(
-    internal_gpu.RenderPass pass,
-    TransientWriter transientsBuffer,
-    Lighting lighting,
-  ) {
-    super.bind(pass, transientsBuffer, lighting);
-    pass.setDepthWriteEnable(false);
-    pass.setColorBlendEnable(true);
-    pass.setColorBlendEquation(
-      internal_gpu.ColorBlendEquation(
-        colorBlendOperation: internal_gpu.BlendOperation.add,
-        sourceColorBlendFactor: additive
-            ? internal_gpu.BlendFactor.one
-            : internal_gpu.BlendFactor.sourceAlpha,
-        destinationColorBlendFactor: additive
-            ? internal_gpu.BlendFactor.one
-            : internal_gpu.BlendFactor.oneMinusSourceAlpha,
-        alphaBlendOperation: internal_gpu.BlendOperation.add,
-        sourceAlphaBlendFactor: internal_gpu.BlendFactor.zero,
-        destinationAlphaBlendFactor: internal_gpu.BlendFactor.one,
-      ),
-    );
-  }
-}
+// Glass and falling water leave the fog amount in destination alpha.
+const _glassBlend = MaterialBlendState(
+  sourceColorFactor: .sourceAlpha,
+  destinationColorFactor: .oneMinusSourceAlpha,
+  sourceAlphaFactor: .zero,
+  destinationAlphaFactor: .one,
+);
 
 class LanternTownPage extends StatefulWidget {
   const LanternTownPage({super.key, this.capture});
@@ -119,13 +88,13 @@ class _LanternTownPageState extends State<LanternTownPage>
   // Materials whose uniforms/textures update dynamically.
   ShaderMaterial? _matOpaquePlain;
   ShaderMaterial? _matOpaqueFine;
-  _TownBlendMaterial? _matGlass;
+  ShaderMaterial? _matGlass;
   ShaderMaterial? _matWater;
-  _TownBlendMaterial? _matFall;
+  ShaderMaterial? _matFall;
   ShaderMaterial? _matLeaves;
   ShaderMaterial? _matSky;
-  _TownBlendMaterial? _matHalos;
-  _TownBlendMaterial? _matFlames;
+  ShaderMaterial? _matHalos;
+  ShaderMaterial? _matFlames;
 
   final Float32List _skyUniforms = Float32List(16);
   final Float32List _haloUniforms = Float32List(4);
@@ -204,6 +173,7 @@ class _LanternTownPageState extends State<LanternTownPage>
   void dispose() {
     _ticker.dispose();
     _levels?.dispose();
+    _scene?.dispose();
     _store.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -319,44 +289,41 @@ class _LanternTownPageState extends State<LanternTownPage>
       // Construct all 5 town materials + sky + sprites.
       final matOpaquePlain = ShaderMaterial(
         fragmentShader: shaderLibrary['LtSurfaceFragment']!,
-        cullingMode: internal_gpu.CullMode.backFace,
       );
       final matOpaqueFine = ShaderMaterial(
         fragmentShader: shaderLibrary['LtSurfaceFineFragment']!,
-        cullingMode: internal_gpu.CullMode.backFace,
       );
-      final matGlass = _TownBlendMaterial(
+      final matGlass = ShaderMaterial(
         fragmentShader: shaderLibrary['LtGlassFragment']!,
-        additive: false,
-        cullingMode: internal_gpu.CullMode.none,
-      );
+        isOpaqueOverride: false,
+        cullingMode: .none,
+      )..blendState = _glassBlend;
       final matWater = ShaderMaterial(
         fragmentShader: shaderLibrary['LtWaterFragment']!,
-        cullingMode: internal_gpu.CullMode.backFace,
       );
-      final matFall = _TownBlendMaterial(
+      final matFall = ShaderMaterial(
         fragmentShader: shaderLibrary['LtFallFragment']!,
-        additive: false,
-        cullingMode: internal_gpu.CullMode.none,
-      );
+        isOpaqueOverride: false,
+        cullingMode: .none,
+      )..blendState = _glassBlend;
       final matLeaves = ShaderMaterial(
         fragmentShader: shaderLibrary['LtLeavesFragment']!,
-        cullingMode: internal_gpu.CullMode.none,
+        cullingMode: .none,
       );
       final matSky = ShaderMaterial(
         fragmentShader: shaderLibrary['LtSkyFragment']!,
-        cullingMode: internal_gpu.CullMode.none,
+        cullingMode: .none,
       );
-      final matHalos = _TownBlendMaterial(
+      final matHalos = ShaderMaterial(
         fragmentShader: shaderLibrary['LtHaloFragment']!,
-        additive: true,
-        cullingMode: internal_gpu.CullMode.none,
-      );
-      final matFlames = _TownBlendMaterial(
+        isOpaqueOverride: false,
+        cullingMode: .none,
+      )..blendState = MaterialBlendState.additive;
+      final matFlames = ShaderMaterial(
         fragmentShader: shaderLibrary['LtFlameFragment']!,
-        additive: true,
-        cullingMode: internal_gpu.CullMode.none,
-      );
+        isOpaqueOverride: false,
+        cullingMode: .none,
+      )..blendState = MaterialBlendState.additive;
 
       _matOpaquePlain = matOpaquePlain;
       _matOpaqueFine = matOpaqueFine;
@@ -935,69 +902,72 @@ class _LanternTownPageState extends State<LanternTownPage>
                 ),
               ),
 
-            // Top-left monospace HUD (toggle with H).
-            if (_ready && _showHud && !_isCaptureMode)
-              Positioned(
-                left: 12,
-                top: 10,
-                child: IgnorePointer(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0x88000000),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0x26FFFFFF)),
-                    ),
-                    child: Text(
-                      _buildHudText(),
-                      style: const TextStyle(
-                        fontFamily: 'Menlo',
-                        fontSize: 11,
-                        height: 1.45,
-                        color: Color(0xFFD8CFC0),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            // Top-right control bar (quality, effects, viewpoints).
             if (_ready && !_isCaptureMode)
               Positioned(
+                left: 12,
                 right: 12,
                 top: 10,
                 child: Wrap(
-                  spacing: 6,
+                  alignment: _showHud
+                      ? WrapAlignment.spaceBetween
+                      : WrapAlignment.end,
                   runSpacing: 6,
-                  alignment: WrapAlignment.end,
-                  children: <Widget>[
-                    _pillDropdown(),
-                    _pillButton(
-                      label: 'Flare: ${_settings.lensFlare ? 'on' : 'off'}',
-                      onTap: () => setState(
-                        () => _settings.lensFlare = !_settings.lensFlare,
+                  spacing: 6,
+                  children: [
+                    if (_showHud)
+                      IgnorePointer(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0x88000000),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: const Color(0x26FFFFFF)),
+                          ),
+                          child: Text(
+                            _buildHudText(),
+                            style: const TextStyle(
+                              fontFamily: 'Menlo',
+                              fontSize: 11,
+                              height: 1.45,
+                              color: Color(0xFFD8CFC0),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    _pillButton(
-                      label:
-                          'Shadows: ${_settings.groundShadows ? 'on' : 'off'}',
-                      onTap: () => setState(
-                        () =>
-                            _settings.groundShadows = !_settings.groundShadows,
-                      ),
-                    ),
-                    _pillButton(
-                      label: _walk?.activeShot != null
-                          ? '${_walk!.activeShot!.name} ▸'
-                          : 'View ▸',
-                      onTap: () {
-                        _walk?.nextViewpoint();
-                        _prepPass?.forceMirrorNext = true;
-                        setState(() {});
-                      },
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.end,
+                      children: <Widget>[
+                        _pillDropdown(),
+                        _pillButton(
+                          label: 'Flare: ${_settings.lensFlare ? 'on' : 'off'}',
+                          onTap: () => setState(
+                            () => _settings.lensFlare = !_settings.lensFlare,
+                          ),
+                        ),
+                        _pillButton(
+                          label:
+                              'Shadows: ${_settings.groundShadows ? 'on' : 'off'}',
+                          onTap: () => setState(
+                            () => _settings.groundShadows =
+                                !_settings.groundShadows,
+                          ),
+                        ),
+                        _pillButton(
+                          label: _walk?.activeShot != null
+                              ? '${_walk!.activeShot!.name} ▸'
+                              : 'View ▸',
+                          onTap: () {
+                            _walk?.nextViewpoint();
+                            _prepPass?.forceMirrorNext = true;
+                            setState(() {});
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -1040,7 +1010,8 @@ class _LanternTownPageState extends State<LanternTownPage>
               '  PVS hid ${st.hiddenPvs}'
               '${st.pendingLoads > 0 ? '  streaming ${st.pendingLoads}' : ''}'
         : '';
-    final backend = kIsWeb ? 'WebGPU/Wasm' : 'Metal';
+    const webGpu = bool.fromEnvironment('flutter_scene.webgpu');
+    const backend = kIsWeb ? (webGpu ? 'WebGPU' : 'WebGL2') : 'Metal';
     final shot = _walk?.activeShot;
     final posLine = shot != null
         ? 'pos (${shot.pos[0].toStringAsFixed(1)}, ${shot.pos[1].toStringAsFixed(1)}, ${shot.pos[2].toStringAsFixed(1)})'

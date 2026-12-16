@@ -1,6 +1,10 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  errors:
+    implementation_imports: error
+    invalid_use_of_internal_member: error
+    depend_on_referenced_packages: error
   exclude:
     - flutter_scene_generated/**
     - build/**

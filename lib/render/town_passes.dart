@@ -3,8 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_scene/gpu.dart' as gpu;
 import 'package:flutter_scene/scene.dart';
-// ignore: implementation_imports
-import 'package:scene_core/src/gpu/gpu.dart' as internal_gpu;
 import 'package:vector_math/vector_math.dart' as vm;
 
 import '../town/light_grid.dart';
@@ -227,6 +225,7 @@ class TownPrepPass extends CustomRenderPass {
 
   int _planarWidth;
   double _planarAspect = 16 / 9;
+  final _surface = Surface();
   gpu.Texture? _mirrorTex;
   int _mirrorW = 0;
   int _mirrorH = 0;
@@ -265,14 +264,11 @@ class TownPrepPass extends CustomRenderPass {
     if (_mirrorTex != null && _mirrorW == w && _mirrorH == h) return;
     _mirrorW = w;
     _mirrorH = h;
-    _mirrorTex = internal_gpu.gpuContext.createTexture(
-      internal_gpu.StorageMode.devicePrivate,
-      w,
-      h,
-      format: internal_gpu.PixelFormat.r16g16b16a16Float,
-      enableRenderTargetUsage: true,
-      enableShaderReadUsage: true,
-      mipLevelCount: math.min(6, internal_gpu.Texture.fullMipCount(w, h)),
+    _mirrorTex = _surface.getNextSwapchainColorTexture(
+      Size2D(w.toDouble(), h.toDouble()),
+      0,
+      gpu.PixelFormat.r16g16b16a16Float,
+      math.min(6, gpu.Texture.fullMipCount(w, h)),
     );
     _hasMirror = false;
     forceMirrorNext = true;

@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter_scene/scene.dart';
 import 'package:flutter_scene/gpu.dart' as gpu;
-// ignore: implementation_imports
-import 'package:scene_core/src/gpu/gpu.dart' as internal_gpu;
 
 import 'town_manifest.dart';
 
@@ -237,15 +236,12 @@ class TownLightGrid {
       }
     }
 
-    final tex = internal_gpu.gpuContext.createTexture(
-      internal_gpu.StorageMode.hostVisible,
+    final tex = Texture2D.fromData(
+      data,
       nx * wStride,
       nz,
-      format: internal_gpu.PixelFormat.r32g32b32a32Float,
-      enableRenderTargetUsage: false,
-      enableShaderReadUsage: true,
-    );
-    tex.overwrite(ByteData.sublistView(data));
+      format: .rgba32Float,
+    ).gpuTexture;
 
     return TownLightGrid(
       texture: tex,

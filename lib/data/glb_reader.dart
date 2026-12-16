@@ -1,10 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-// ignore: implementation_imports
-import 'package:scene3d/src/importer/src/gltf/meshopt_decoder.dart';
-// ignore: implementation_imports
-import 'package:scene3d/src/importer/src/gltf/types.dart';
+import 'package:flutter_scene/scene.dart' show MeshoptMode, decodeMeshoptBuffer;
 
 // Reads LanternTown baked glTF 2.0 binaries (`base.glb`, `<m|n|r|f>_<cell>.glb`)
 // and decodes their KHR_meshopt_compression vertex and index streams.
@@ -170,59 +167,27 @@ class BakedGlb {
   }
 
   DecodedCellMesh decodeEntry(GlbLevelEntry entry) {
-    final doc = GltfDocument(
-      buffers: <GltfBuffer>[GltfBuffer(byteLength: binBytes.length)],
-      bufferViews: <GltfBufferView>[
-        GltfBufferView(
-          buffer: 0,
-          byteOffset: 0,
-          byteLength: entry.vertexCount * entry.vertexStride,
-          byteStride: entry.vertexStride,
-          meshopt: GltfMeshoptCompression(
-            buffer: 0,
-            byteOffset: entry.vertexOffset,
-            byteLength: entry.vertexByteLength,
-            byteStride: entry.vertexStride,
-            count: entry.vertexCount,
-            mode: 'ATTRIBUTES',
-          ),
-        ),
-        GltfBufferView(
-          buffer: 0,
-          byteOffset: 0,
-          byteLength: entry.indexCount * entry.indexStride,
-          meshopt: GltfMeshoptCompression(
-            buffer: 0,
-            byteOffset: entry.indexOffset,
-            byteLength: entry.indexByteLength,
-            byteStride: entry.indexStride,
-            count: entry.indexCount,
-            mode: 'TRIANGLES',
-          ),
-        ),
-      ],
-    );
-
-    final result = decodeMeshoptBufferViews(doc, binBytes);
-    final vView = result.doc.bufferViews[0];
-    final iView = result.doc.bufferViews[1];
-    final vertices = Uint8List.fromList(
-      Uint8List.sublistView(
-        result.bufferData,
-        vView.byteOffset,
-        vView.byteOffset + vView.byteLength,
-      ),
-    );
-    final indices = Uint8List.fromList(
-      Uint8List.sublistView(
-        result.bufferData,
-        iView.byteOffset,
-        iView.byteOffset + iView.byteLength,
-      ),
-    );
     return DecodedCellMesh(
-      vertices: vertices,
-      indices: indices,
+      vertices: decodeMeshoptBuffer(
+        Uint8List.sublistView(
+          binBytes,
+          entry.vertexOffset,
+          entry.vertexOffset + entry.vertexByteLength,
+        ),
+        mode: MeshoptMode.attributes,
+        count: entry.vertexCount,
+        stride: entry.vertexStride,
+      ),
+      indices: decodeMeshoptBuffer(
+        Uint8List.sublistView(
+          binBytes,
+          entry.indexOffset,
+          entry.indexOffset + entry.indexByteLength,
+        ),
+        mode: MeshoptMode.triangles,
+        count: entry.indexCount,
+        stride: entry.indexStride,
+      ),
       vertexCount: entry.vertexCount,
       vertexStride: entry.vertexStride,
       indexCount: entry.indexCount,

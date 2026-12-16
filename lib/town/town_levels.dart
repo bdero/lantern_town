@@ -170,34 +170,33 @@ class TownLevels {
     DecodedCellMesh decoded, {
     required bool isLo,
   }) {
-    final gpuBufs = TownCellGpuBuffers.upload(decoded, desc);
     final isFine = desc.isFine;
     final vertShader = isFine ? materials.vertPacked24 : materials.vertPacked20;
     final pullM = isLo ? 0.06 : 0.0;
     final pullShare = isLo ? 0.0005 : 0.0;
 
+    final geometry = TownCellGeometry(
+      mesh: decoded,
+      desc: desc,
+      vertexShader: vertShader,
+      manifest: manifest,
+      passOverrides: passOverrides,
+      pullM: pullM,
+      pullShare: pullShare,
+    );
     final mainNodes = <Node>[];
-
     for (var s = 0; s < desc.subMeshes.length; s++) {
       final sub = desc.subMeshes[s];
-      final geom = TownCellSubGeometry(
-        buffers: gpuBufs,
-        subMesh: sub,
-        vertexShaderRef: vertShader,
-        manifest: manifest,
-        passOverrides: passOverrides,
-        pullM: pullM,
-        pullShare: pullShare,
+      if (sub.indexCount == 0) continue;
+      final range = MeshDrawSelection(
+        firstIndex: sub.indexOffset,
+        indexCount: sub.indexCount,
       );
       final mainMat = materials.mainMaterialFor(sub.kind, isFine);
+      final primitive = MeshPrimitive(geometry, mainMat)
+        ..drawSelector = (_) => range;
       final mainNode = Node(name: '${cell.desc.key}:${desc.level}:$s')
-        ..addComponent(
-          MeshComponent(
-            Mesh.primitives(
-              primitives: <MeshPrimitive>[MeshPrimitive(geom, mainMat)],
-            ),
-          ),
-        )
+        ..addComponent(MeshComponent(Mesh.primitives(primitives: [primitive])))
         ..frustumCulled = false
         ..layers = isLo ? (kLayerMain | kLayerMirror) : 0;
       scene.root.add(mainNode);
