@@ -143,8 +143,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/flutter_scene"
-      ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
-      resolved-ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
+      resolved-ref: b355faad80dc9968e893a0c02e5c6212368843e3
       url: "https://github.com/bdero/flutter_scene.git"
     source: git
     version: "0.24.4"
@@ -298,8 +298,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/scene"
-      ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
-      resolved-ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
+      resolved-ref: b355faad80dc9968e893a0c02e5c6212368843e3
       url: "https://github.com/bdero/flutter_scene.git"
     source: git
     version: "0.5.0"
@@ -307,8 +307,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/scene3d"
-      ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
-      resolved-ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
+      resolved-ref: b355faad80dc9968e893a0c02e5c6212368843e3
       url: "https://github.com/bdero/flutter_scene.git"
     source: git
     version: "0.24.4"
@@ -316,8 +316,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/scene_core"
-      ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
-      resolved-ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
+      resolved-ref: b355faad80dc9968e893a0c02e5c6212368843e3
       url: "https://github.com/bdero/flutter_scene.git"
     source: git
     version: "0.24.4"
@@ -325,8 +325,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "packages/scene_text"
-      ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
-      resolved-ref: "82933eee2f27e50e481c9908f71e6a5cb3e6739c"
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
+      resolved-ref: b355faad80dc9968e893a0c02e5c6212368843e3
       url: "https://github.com/bdero/flutter_scene.git"
     source: git
     version: "0.1.0-dev"

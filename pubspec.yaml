@@ -13,7 +13,7 @@ dependencies:
   flutter_scene:
     git:
       url: https://github.com/bdero/flutter_scene.git
-      ref: 82933eee2f27e50e481c9908f71e6a5cb3e6739c
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
       path: packages/flutter_scene
   hooks: ^2.0.0
   http: ^1.2.0
@@ -24,22 +24,22 @@ dependency_overrides:
   scene:
     git:
       url: https://github.com/bdero/flutter_scene.git
-      ref: 82933eee2f27e50e481c9908f71e6a5cb3e6739c
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
       path: packages/scene
   scene_core:
     git:
       url: https://github.com/bdero/flutter_scene.git
-      ref: 82933eee2f27e50e481c9908f71e6a5cb3e6739c
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
       path: packages/scene_core
   scene_text:
     git:
       url: https://github.com/bdero/flutter_scene.git
-      ref: 82933eee2f27e50e481c9908f71e6a5cb3e6739c
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
       path: packages/scene_text
   scene3d:
     git:
       url: https://github.com/bdero/flutter_scene.git
-      ref: 82933eee2f27e50e481c9908f71e6a5cb3e6739c
+      ref: b355faad80dc9968e893a0c02e5c6212368843e3
       path: packages/scene3d
 
 dev_dependencies:

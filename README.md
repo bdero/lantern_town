@@ -6,7 +6,7 @@ A [Flutter Scene](https://github.com/bdero/flutter_scene) port of [Johnathon Sel
 
 ## Explore the town
 
-Use Flutter 3.50 or newer on macOS for [texture array support](https://github.com/bdero/flutter_scene/blob/82933eee2f27e50e481c9908f71e6a5cb3e6739c/packages/scene3d/lib/src/texture/data_texture.dart#L104-L106).
+Use Flutter 3.50 or newer on macOS for [texture array support](https://github.com/bdero/flutter_scene/blob/b355faad80dc9968e893a0c02e5c6212368843e3/packages/scene3d/lib/src/texture/data_texture.dart#L104-L106).
 
 ```sh
 flutter pub get
@@ -17,7 +17,7 @@ flutter run -d macos
 - Drag to look around, walk with WASD or the arrow keys, and hold Shift to run.
 - Press V to switch viewpoints, F for lens flare, G for ground shadows, or H for stats.
 - The app and tests fetch baked assets from the original project on first use. On macOS, set `--dart-define=LANTERN_TOWN_DATA=/path/to/cache` to choose a cache folder.
-- The app pins Flutter Scene to [82933ee](https://github.com/bdero/flutter_scene/commit/82933eee2f27e50e481c9908f71e6a5cb3e6739c) for public meshopt decoding, mipmapped texture arrays and per-draw vertex uniforms. Tested with Flutter 3.51.0-1.0.pre-411.
+- The app pins Flutter Scene to [b355faa](https://github.com/bdero/flutter_scene/commit/b355faad80dc9968e893a0c02e5c6212368843e3) for public meshopt decoding, mipmapped texture arrays and per-draw vertex uniforms. Tested with Flutter 3.51.0-1.0.pre-411.
 - Run `flutter test` to check mesh decoding, navigation and visibility.
 
 ## Record the walk
